@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>사이버펑크 2077 가이드</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header><div class="bar">
+  <div class="logo">사이버펑크 2077 <b>가이드</b></div><span class="vtag" id="vtag"></span>
+  <div class="tabs"><button class="tab on" data-v="plan">진행 상태</button><button class="tab" data-v="build">빌드</button><button class="tab" data-v="wiki">나무위키 정보</button></div>
+  <div class="spacer"></div>
+  <a class="btn" id="dl" href="cyberpunk2077-guide.html" hidden>HTML 파일 받기</a>
+  <details class="menu"><summary class="btn">설정 ▾</summary><div class="menubox">
+    <button class="btn" id="spoil">스포일러 가리기: 켬</button>
+    <button class="btn" id="exp" title="체크·메모·루트·빌드·설정을 파일 하나로 저장">백업 파일로 저장</button>
+    <label class="btn" for="imp">백업 파일 불러오기</label>
+    <button class="btn" id="help">사용 안내</button><input type="file" id="imp" accept=".json,application/json" hidden>
+  </div></details>
+</div></header>
+<main>
+<div class="todo" id="todo" hidden></div>
+
+<section class="view on" id="v-plan"><div id="plan"></div></section>
+
+<section class="view" id="v-edit"><div id="edit"></div></section>
+
+<section class="view" id="v-build"><div id="build"></div></section>
+
+<section class="view" id="v-wiki">
+  <div class="wiki">
+    <aside class="side">
+      <div class="search"><input id="q" placeholder="전체 문서 검색 (Enter)"><button class="btn" id="qgo">검색</button></div>
+      <div class="docs" id="docs"></div>
+      <h5>목차</h5><div class="toc" id="toc"></div>
+    </aside>
+    <article class="content" id="content"></article>
+  </div>
+</section>
+</main>
+<footer id="foot"></footer>
+<div class="pop" id="pop"></div>
+<div class="undo" id="undo" hidden></div>
+<script src="version.js"></script>
+<script src="data.js"></script>
+<script src="build_perks.js"></script>
+<script src="build_img.js"></script>
+<script src="build_cyber_img.js"></script>
+<script src="build_items.js"></script>
+<script src="build_presets.js"></script>
+<script src="build.js"></script>
+<script src="app.js"></script>
+<script>(function(){var v=window.CP_VER||{},pub=!!window.CP_PUBLIC,e=document.getElementById("vtag");if(!e)return;e.textContent="v"+(v.ver||"?");e.title="버전 "+(v.ver||"?")+" · "+(v.date||"")+(v.built?" · 만든 시각 "+v.built:"");e.className="vtag pub";})();</script>
+<script>(function(){var d=document.getElementById("dl"),v=window.CP_VER||{};if(!d||!/^https?:$/.test(location.protocol))return;d.download="사이버펑크2077_가이드_v"+(v.ver||"")+".html";d.hidden=false;})();</script>
+</body>
+</html>
