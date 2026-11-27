@@ -119,7 +119,7 @@ window.CP = {
     const opens = Object.keys(state.open).filter(id => ALL[id]).map(id => `- ${ALL[id].name} (${ALL[id].id}): ${[].concat(state.open[id]).map(o => ALL[o] ? ALL[o].name + " (" + o + ")" : o).join(", ")} 이후`);
     return [`세이브 이름: ${state.name}`, `루트: ${state.route ? "직접 편집 — " + MAIN.filter(q => !isDone(q.id)).slice(0, 8).map(q => q.name).join(" → ") : "기본"}`, `메인 루트 진행: ${dn}/${main.length}`, `다음 메인 퀘스트: ${nx ? nx.name + " (" + LISTS.main[nx.pi].title + ")" : "모두 완료"}`,
       `완료한 메인 퀘스트: ${names("main").join(", ") || "없음"}`, `완료한 보조 임무(${names("side").length}): ${names("side").join(", ") || "없음"}`,
-      `완료한 의뢰(${names("gig").length}): ${names("gig").join(", ") || "없음"}`, `메모:\n${memos.join("\n") || "없음"}`, `열림 기록:\n${opens.join("\n") || "없음"}`].join("\n");
+      `완료한 의뢰(${names("gig").length}): ${names("gig").join(", ") || "없음"}`, `사이버 사이코 목격(${CPS.filter(c => isDone(c.id)).length}/17): ${CPS.filter(c => isDone(c.id)).map(c => c.name).join(", ") || "없음"}`, `메모:\n${memos.join("\n") || "없음"}`, `열림 기록:\n${opens.join("\n") || "없음"}`].join("\n");
   },
   /* 서버에 있는 세이브를 받아 합침: 더 최근 것이 이김 */
   mergeRemote(list) {
@@ -180,6 +180,21 @@ function row(q, o = {}) {
       <div class="qa">${cond}${opened}${q.ref ? `<button class="btn sm ref">원문 보기</button>` : ""}</div></div></div>`;
 }
 
+/* ---------- 사이버 사이코 목격(레지나, 17건) ---------- */
+// [이름, 지역, 세부 지역, 선행 메인 퀘스트 id, 참고]. 완료는 state.done["CPS<번호>"]에 저장(백업 파일에 같이 들어감)
+const CPS = [
+  ["관짝", "왓슨", "노스사이드", "p3"], ["피의 의식", "왓슨", "노스사이드", "a7", "밤에만 나타남"], ["시체가 쌓이는 곳", "왓슨", "노스사이드", "p3"],
+  ["전쟁의 악마", "왓슨", "가부키", "p3"], ["모워 중위", "왓슨", "가부키", "p3"], ["큰물로 가는 티켓", "왓슨", "리틀 차이나", "p3"],
+  ["귀를 막고", "도심", "다운타운", "p3"], ["나이트 시티의 유령", "도심", "기업 플라자", "p3"],
+  ["법률 조문", "헤이우드", "웰스프링스", "p3"], ["해변 카페", "헤이우드", "웰스프링스", "p3"],
+  ["호수 위의 연기", "퍼시피카", "코스트뷰", "p3"], ["눈에는 눈", "퍼시피카", "코스트뷰", "e5"],
+  ["굴다리", "산토 도밍고", "아로요", "p3"], ["할인 중인 리퍼닥", "산토 도밍고", "란초 코로나도", "p3"],
+  ["웨이스트랜드", "배드랜드", "", "c3"], ["언덕 위의 집", "배드랜드", "", "c3"], ["두 번째 기회", "배드랜드", "", "c3"]
+].map((r, i) => ({id: "CPS" + (i + 1), name: r[0], area: r[1], sub: r[2], need: r[3], note: r[4] || ""}));
+let sgQ = "";   // 보조 임무·의뢰 검색어
+const normQ = t => String(t || "").toLowerCase().replace(/\s+/g, "");
+const hitQ = (q, k) => [q.name, q.area, q.sub, q.sum, q.note, q.desc, q.en].some(v => normQ(v).includes(k));
+
 /* ---------- 진행 상태 ---------- */
 const ckOpen = new Set();   // 진행 막대에서 고른 구간(없으면 지금 구간)
 function renderPlan() {
@@ -228,6 +243,18 @@ function renderPlan() {
   const ckGrp = (key, title, qs) => { const op = qs.filter(q => stOf(q) === "open").length;
     return `<details class="ckg" data-k="${esc(key)}" ${ckOpen.has(key) ? "open" : ""}><summary>${esc(title)} <span class="gc"><span class="op">열림 ${op}</span> · <span class="tt">전체 ${qs.length}</span></span></summary>${qs.sort((x, y) => ST_ORD[stOf(x)] - ST_ORD[stOf(y)] || pri(y) - pri(x) || (x.list === "side" ? -1 : 1)).map(q => row(q, {noArea: true, compact: true, st: stOf(q)})).join("")}</details>`; };
   const fit = [...AREAS, "-"].filter(a => byArea[a]).map(a => ckGrp(a, a === "-" ? "지역 없음" : a, byArea[a])).join("");
+  const sk = normQ(sgQ), shits = sk ? SG.filter(q => hitQ(q, sk)).sort((x, y) => ST_ORD[stOf(x)] - ST_ORD[stOf(y)]) : [];
+  const sres = sk ? `<div class="sres"><p class="qe">「${esc(sgQ)}」 검색 결과 ${shits.length}건${CPS.some(c => hitQ(c, sk)) ? " · 사이버 사이코 목격은 아래 칸에 표시" : ""}</p>${shits.map(q => row(q, {compact: true, st: stOf(q)})).join("") || `<p class="qe">맞는 보조 임무·의뢰가 없습니다.</p>`}</div>` : fit;
+  const sbox = `<div class="sgs"><input id="sgq" type="search" placeholder="이름·지역·내용으로 찾기" value="${esc(sgQ)}" autocomplete="off">${sk ? `<button class="btn sm" data-sgq="clear">지우기</button>` : ""}</div>`;
+  const cpDone = CPS.filter(c => isDone(c.id)).length, cpList = sk ? CPS.filter(c => hitQ(c, sk)) : CPS;
+  const cpRow = c => { const lock = c.need && !isDone(c.need) && ALL[c.need];
+    return `<label class="cpr ${isDone(c.id) ? "done" : ""}"><input type="checkbox" data-cp="${c.id}" ${isDone(c.id) ? "checked" : ""}><span class="qn">${esc(c.name)}</span><span class="area">${esc(c.area)}${c.sub ? " · " + esc(c.sub) : ""}</span>${lock ? `<span class="tag lock">「${esc(ALL[c.need].name)}」 후</span>` : ""}${c.note ? `<span class="tag">${esc(c.note)}</span>` : ""}</label>`; };
+  const pk = Object.values(ALL).find(q => q.name === "사이코 킬러");
+  const cpCard = `<div class="card cpcard"><h3>사이버 사이코 목격 <span class="cnt">${cpDone}/${CPS.length}</span></h3>
+    <div class="cpbar"><span style="width:${Math.round(cpDone / CPS.length * 100)}%"></span></div>
+    ${cpDone === CPS.length && pk && !isDone(pk.id) ? `<p class="qe">17건을 다 끝냈습니다. 레지나의 연락을 받아 「사이코 킬러」를 마무리하세요.</p>` : ""}
+    ${cpList.map(cpRow).join("") || `<p class="qe">맞는 사이버 사이코 목격이 없습니다.</p>`}
+    <p class="qe">17명을 모두 죽이지 않고 제압하면 마지막에 레지나의 추가 퀘스트가 나옵니다. 쓰러진 뒤 다시 공격하면 죽습니다.</p></div>`;
 
   /* 조니와의 관계 */
   const evs = JN.events.slice().sort((a, b) => MAIN.indexOf(ALL[a]) - MAIN.indexOf(ALL[b]));   // 루트 순서
@@ -249,7 +276,8 @@ function renderPlan() {
       <div>${warnHtml}
         <div class="card"><h3>보조 임무 · 의뢰</h3>
           <div class="stats"><div class="sb"><b>${SG.length}</b><span>전체</span></div><div class="sb ok"><b>${cnt("done")}</b><span>완료</span></div><div class="sb op"><b>${cnt("open")}</b><span>열림</span></div>
-          <div class="sb lk"><b>${cnt("lock")}</b><span>아직 안 열림</span></div><div class="sb uk"><b>${cnt("unk")}</b><span>시점 모름</span></div><div class="sb gn"><b>${cnt("gone")}</b><span>마감 지남</span></div></div>${fit}</div>
+          <div class="sb lk"><b>${cnt("lock")}</b><span>아직 안 열림</span></div><div class="sb uk"><b>${cnt("unk")}</b><span>시점 모름</span></div><div class="sb gn"><b>${cnt("gone")}</b><span>마감 지남</span></div></div>${sbox}${sres}</div>
+        ${cpCard}
       </div>
     </div>`;
 }
@@ -265,6 +293,15 @@ function slotBar() {
     <button class="btn sm ${slotMode === "delete" ? "danger" : ""}" data-slot="delete">${slotMode === "delete" ? "한 번 더 누르면 삭제" : "삭제"}</button>
     <span class="qe" id="slotstat">${state.updated ? "자동 저장됨 " + new Date(state.updated).toLocaleTimeString("ko-KR", {hour: "2-digit", minute: "2-digit"}) : ""}</span></div>`;
 }
+document.addEventListener("input", e => { if (e.target.id !== "sgq") return;
+  const pos = e.target.selectionStart; sgQ = e.target.value; renderPlan();
+  const i = $("sgq"); if (i) { i.focus(); try { i.setSelectionRange(pos, pos); } catch (_) {} } });
+document.addEventListener("click", e => {
+  if (e.target.closest("[data-sgq=clear]")) { sgQ = ""; renderPlan(); const i = $("sgq"); if (i) i.focus(); return; }
+  const cb = e.target.closest("input[data-cp]"); if (!cb) return;
+  const id = cb.dataset.cp;
+  if (cb.checked) { state.done[id] = true; (state.doneAt = state.doneAt || {})[id] = Date.now(); } else { delete state.done[id]; if (state.doneAt) delete state.doneAt[id]; }
+  save(); renderPlan(); });
 let delTimer = null;
 document.addEventListener("change", e => { if (e.target.id === "slotsel") { slotMode = ""; useSlot(e.target.value); } });
 document.addEventListener("keydown", e => { if (e.target.id === "slotname" && e.key === "Enter") document.querySelector("[data-slot=rename-ok]").click(); });
