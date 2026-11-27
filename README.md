@@ -4,7 +4,8 @@
 
 ## 받기
 
-- 바로 보기: https://jepurn.github.io/cyberpunk-guide/
+- 바로 보기: https://jepurn.github.io/cyberpunk-guide/ (오른쪽 위 「HTML 파일 받기」로 내려받기)
+- 바로 받기: https://jepurn.github.io/cyberpunk-guide/cyberpunk2077-guide.html
 
 - `사이버펑크2077_가이드_v1.0.0.html`을 내려받아 크롬·엣지 같은 브라우저로 엽니다.
 - 설치나 인터넷 연결이 필요 없습니다. 체크와 빌드는 그 브라우저에 저장됩니다.

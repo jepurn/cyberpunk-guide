@@ -553,6 +553,7 @@ em.num{font-style:normal;font-weight:700;color:var(--acc)}
 .cyup{display:grid;grid-template-columns:1fr;gap:3px;padding:5px 6px;border:1px solid var(--line);background:rgba(18,22,30,.6)}
 .cyup b{font-size:12px;color:#f3e600}
 .cyup input{width:100%;font-size:12px;padding:4px 6px}
+a.btn{text-decoration:none;margin-right:8px;display:inline-block}a.btn[hidden]{display:none}
 
 </style>
 </head>
@@ -561,6 +562,7 @@ em.num{font-style:normal;font-weight:700;color:var(--acc)}
   <div class="logo">사이버펑크 2077 <b>가이드</b></div><span class="vtag" id="vtag"></span>
   <div class="tabs"><button class="tab on" data-v="plan">진행 상태</button><button class="tab" data-v="build">빌드</button><button class="tab" data-v="wiki">나무위키 정보</button></div>
   <div class="spacer"></div>
+  <a class="btn" id="dl" href="cyberpunk2077-guide.html" hidden>HTML 파일 받기</a>
   <details class="menu"><summary class="btn">설정 ▾</summary><div class="menubox">
     <button class="btn" id="spoil">스포일러 가리기: 켬</button>
     <button class="btn" id="exp">진행 기록 내보내기</button>
@@ -596,7 +598,7 @@ em.num{font-style:normal;font-weight:700;color:var(--acc)}
 window.CP_VER = {ver: "1.0.0", date: "2026-11-27"};
 window.CP_PUBLIC = true;
 
-window.CP_VER.built = "2026-11-27 22:36";
+window.CP_VER.built = "2026-11-27 23:01";
 </script>
 <script>
 window.CP_SAVED="2026-11-24";
@@ -1959,5 +1961,6 @@ renderAll();
 
 </script>
 <script>(function(){var v=window.CP_VER||{},pub=!!window.CP_PUBLIC,e=document.getElementById("vtag");if(!e)return;e.textContent="v"+(v.ver||"?");e.title="버전 "+(v.ver||"?")+" · "+(v.date||"")+(v.built?" · 만든 시각 "+v.built:"");e.className="vtag pub";})();</script>
+<script>(function(){var d=document.getElementById("dl"),v=window.CP_VER||{};if(!d||!/^https?:$/.test(location.protocol))return;d.download="사이버펑크2077_가이드_v"+(v.ver||"")+".html";d.hidden=false;})();</script>
 </body>
 </html>
