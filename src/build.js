@@ -99,6 +99,9 @@ window.CP_BUILD = {title: "내 빌드", patch: "2.5", src: {name: "", url: ""}, 
     return [Math.max(0.02 * T.w, Math.min(0.98 * T.w, x + o[0])), Math.max(0.03 * T.h, Math.min(0.97 * T.h, y + o[1]))];
   }
   const PT = window.CP_PERKTREES || {}, PK = window.CP_PERKS || {};
+  /* 큰 특전 레벨 수: 효과 문구의 「레벨 N:」 중 가장 큰 N(없으면 1). 큰 특전은 레벨마다 1포인트, 하위 특전은 1포인트 */
+  const lvOf = n => { const I = PK[n]; let m = 1; if (I) (I.fx || []).forEach(x => { const r = /^레벨\s*(\d+)/.exec(x); if (r) m = Math.max(m, +r[1]); }); return m; };
+  const ptsOf = (st, key) => { const T = PT[key]; if (!T) return 0; return T.n.reduce((a, [n]) => a + (st.perk[n] ? lvOf(n) : 0) + (PK[n] ? split(PK[n]).subs.filter(e => st.sub[n + "|" + e.n]).length : 0), 0); };
   /* 원글 빌드를 기본값으로: 큰 특전은 그림의 금색 칸, 하위 특전은 주변 칸이 모두 금색인 것(사이버의 모든 것은 선으로 이어진 2개만 확실) */
   const DEF_SUB = {"쌍수 무기": "all", "진통제": "all", "아드레날린 러시": "all", "대시": "all", "공중 대시": "all", "데드아이": "all", "체력광": "all", "사이버의 모든 것": ["드라이버 업데이트", "칩웨어 전문가"]};
   const DEF_CY = ["다리|강화 힘줄", "신경계|케렌지코프", "팔|투사체 발사 시스템"];
@@ -264,9 +267,9 @@ window.CP_BUILD = {title: "내 빌드", patch: "2.5", src: {name: "", url: ""}, 
     const st = BS(), au = (BB() || {}).id === "orig";
     const keys = [...PORD.filter(k => PT[k]), ...Object.keys(PT).filter(k => !PORD.includes(k))];
     if (!ptab || (ptab !== "렐릭" && !PT[ptab])) ptab = keys[0];
-    const nPick = key => PT[key].n.filter(([n]) => st.perk[n]).length;
-    const rlPick = RELIC.filter(r => st.rl[r.n]).length;
-    const ptabs = `<div class="ptabs">${keys.map(k => `<button class="btn ${k === ptab ? "on" : ""}" data-ptab="${esc(k)}">${esc(k)}${nPick(k) ? ` <span class="pc">${nPick(k)}</span>` : ""}</button>`).join("")}<button class="btn ${ptab === "렐릭" ? "on" : ""}" data-ptab="렐릭">렐릭${rlPick ? ` <span class="pc">${rlPick}</span>` : ""}</button></div>`;
+    const nPick = key => ptsOf(st, key);
+    const rlPick = RELIC.reduce((a, r) => a + (st.rl[r.n] ? r.pt : 0) + r.subs.filter(x => st.rl[r.n + "|" + x[0]]).length, 0), ptot = keys.reduce((a, k) => a + nPick(k), 0);
+    const ptabs = `<div class="ptabs">${keys.map(k => `<button class="btn ${k === ptab ? "on" : ""}" data-ptab="${esc(k)}">${esc(k)}${nPick(k) ? ` <span class="pc" title="사용한 특성 포인트">${nPick(k)}</span>` : ""}</button>`).join("")}<button class="btn ${ptab === "렐릭" ? "on" : ""}" data-ptab="렐릭">렐릭${rlPick ? ` <span class="pc" title="사용한 렐릭 포인트">${rlPick}</span>` : ""}</button><span class="ptot">특성 포인트 ${ptot}${rlPick ? ` · 렐릭 ${rlPick}` : ""}</span></div>`;
     const plist = keys.filter(k => k === ptab).map(key => B.perks.find(p => p.n.replace(/\s*\d+$/, "") === key) || {n: key, d: []});
     const trees = plist.map(p => {
       const key = p.n.replace(/\s*\d+$/, ""), T = PT[key]; if (!T) return "";
@@ -274,7 +277,7 @@ window.CP_BUILD = {title: "내 빌드", patch: "2.5", src: {name: "", url: ""}, 
       const pv = BP();
       const spots = T.n.map(([n, x, y, orig0]) => { const orig = false;   // 배경이 찍지 않은 화면이라 원글 금색 칸 표시는 쓰지 않음
         const sp = PK[n] ? split(PK[n]).subs : [], got = sp.filter(e => st.sub[n + "|" + e.n]).length;
-        return `<button class="hs ${k === n ? "on" : ""} ${st.perk[n] ? "mine" + (orig ? "" : " tint") : (orig ? "off" : "")} ${pv && st.perk[n] && !pv.perk[n] ? "new" : ""} ${pv && !st.perk[n] && pv.perk[n] ? "rem" : ""}" data-hs="${esc(key)}" data-k="${esc(n)}" aria-label="${esc(n)}" style="left:${x / T.w * 100}%;top:${y / T.h * 100}%"><span class="hsl">${esc(n)}</span>${got ? `<i class="hsc">${got}/${sp.length}</i>` : ""}${pv && !st.perk[n] && pv.perk[n] ? `<i class="hsr">회수</i>` : ""}</button>`;
+        return `<button class="hs ${k === n ? "on" : ""} ${st.perk[n] ? "mine" + (orig ? "" : " tint") : (orig ? "off" : "")} ${pv && st.perk[n] && !pv.perk[n] ? "new" : ""} ${pv && !st.perk[n] && pv.perk[n] ? "rem" : ""}" data-hs="${esc(key)}" data-k="${esc(n)}" aria-label="${esc(n)}" style="left:${x / T.w * 100}%;top:${y / T.h * 100}%"><span class="hsl">${esc(n)}</span>${st.perk[n] ? `<i class="hsc lv" title="찍은 레벨">${lvOf(n)}/${lvOf(n)}</i>` : ""}${pv && !st.perk[n] && pv.perk[n] ? `<i class="hsr">회수</i>` : ""}</button>`;
       }).join("") + T.n.map(([n, x, y]) => { const sp = PK[n] ? split(PK[n]).subs : [];
         return sp.map((e2, i) => { const [sx, sy] = subPos(T, n, x, y, i, sp.length), key2 = n + "|" + e2.n, on = !!st.sub[key2], was = pv && pv.sub[key2];
           return `<button class="hs hsub ${on ? "mine" : ""} ${k === n ? "par" : ""} ${pv && on && !was ? "new" : ""} ${pv && !on && was ? "rem" : ""}" data-hsub="${esc(key2)}" data-t="${esc(key)}" aria-label="${esc(n + " › " + e2.n)}" style="left:${sx / T.w * 100}%;top:${sy / T.h * 100}%"></button>`; }).join(""); }).join("");

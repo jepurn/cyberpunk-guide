@@ -562,3 +562,6 @@ a.btn{text-decoration:none;margin-right:8px;display:inline-block}a.btn[hidden]{d
 .ptabs .btn{font-size:15px;padding:8px 16px}
 .ptabs .btn.on{background:var(--acc);color:#111;border-color:var(--acc);font-weight:800}
 .ptabs .pc{display:inline-block;min-width:18px;margin-left:4px;padding:0 5px;border-radius:9px;background:rgba(0,0,0,.25);font-size:12px}
+/* 큰 특전 레벨 표시: 배경 그림의 「0/N」 자리를 덮어 인게임처럼 보이게 */
+.hsc.lv{top:83%;bottom:auto;transform:translate(-50%,-50%);background:#0b0f14;color:var(--acc);border:1px solid var(--acc);padding:0 4px;line-height:14px}
+.ptabs .ptot{align-self:center;margin-left:auto;color:var(--dim);font-size:13px}
