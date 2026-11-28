@@ -191,7 +191,7 @@ const CPS = [
   ["굴다리", "산토 도밍고", "아로요", "p3"], ["할인 중인 리퍼닥", "산토 도밍고", "란초 코로나도", "p3"],
   ["웨이스트랜드", "배드랜드", "", "c3"], ["언덕 위의 집", "배드랜드", "", "c3"], ["두 번째 기회", "배드랜드", "", "c3"]
 ].map((r, i) => ({id: "CPS" + (i + 1), name: r[0], area: r[1], sub: r[2], need: r[3], note: r[4] || ""}));
-let sgQ = "";   // 보조 임무·의뢰 검색어
+let sgQ = "", sgUpdate = null;   // 보조 임무·의뢰 검색어, 결과만 다시 그리는 함수
 const normQ = t => String(t || "").toLowerCase().replace(/\s+/g, "");
 const hitQ = (q, k) => [q.name, q.area, q.sub, q.sum, q.note, q.desc, q.en].some(v => normQ(v).includes(k));
 
@@ -243,17 +243,22 @@ function renderPlan() {
   const ckGrp = (key, title, qs) => { const op = qs.filter(q => stOf(q) === "open").length;
     return `<details class="ckg" data-k="${esc(key)}" ${ckOpen.has(key) ? "open" : ""}><summary>${esc(title)} <span class="gc"><span class="op">열림 ${op}</span> · <span class="tt">전체 ${qs.length}</span></span></summary>${qs.sort((x, y) => ST_ORD[stOf(x)] - ST_ORD[stOf(y)] || pri(y) - pri(x) || (x.list === "side" ? -1 : 1)).map(q => row(q, {noArea: true, compact: true, st: stOf(q)})).join("")}</details>`; };
   const fit = [...AREAS, "-"].filter(a => byArea[a]).map(a => ckGrp(a, a === "-" ? "지역 없음" : a, byArea[a])).join("");
-  const sk = normQ(sgQ), shits = sk ? SG.filter(q => hitQ(q, sk)).sort((x, y) => ST_ORD[stOf(x)] - ST_ORD[stOf(y)]) : [];
-  const sres = sk ? `<div class="sres"><p class="qe">「${esc(sgQ)}」 검색 결과 ${shits.length}건${CPS.some(c => hitQ(c, sk)) ? " · 사이버 사이코 목격은 아래 칸에 표시" : ""}</p>${shits.map(q => row(q, {compact: true, st: stOf(q)})).join("") || `<p class="qe">맞는 보조 임무·의뢰가 없습니다.</p>`}</div>` : fit;
-  const sbox = `<div class="sgs"><input id="sgq" type="search" placeholder="이름·지역·내용으로 찾기" value="${esc(sgQ)}" autocomplete="off">${sk ? `<button class="btn sm" data-sgq="clear">지우기</button>` : ""}</div>`;
-  const cpDone = CPS.filter(c => isDone(c.id)).length, cpList = sk ? CPS.filter(c => hitQ(c, sk)) : CPS;
+  const sgOut = () => { const sk = normQ(sgQ);
+    if (!sk) return fit;
+    const shits = SG.filter(q => hitQ(q, sk)).sort((x, y) => ST_ORD[stOf(x)] - ST_ORD[stOf(y)]);
+    return `<div class="sres"><p class="qe">「${esc(sgQ)}」 검색 결과 ${shits.length}건${CPS.some(c => hitQ(c, sk)) ? " · 사이버 사이코 목격은 아래 칸에 표시" : ""}</p>${shits.map(q => row(q, {compact: true, st: stOf(q)})).join("") || `<p class="qe">맞는 보조 임무·의뢰가 없습니다.</p>`}</div>`; };
+  const sbox = `<div class="sgs"><input id="sgq" type="search" placeholder="이름·지역·내용으로 찾기" value="${esc(sgQ)}" autocomplete="off"><button class="btn sm" data-sgq="clear" ${sgQ ? "" : "hidden"}>지우기</button></div>`;
+  const cpDone = CPS.filter(c => isDone(c.id)).length;
   const cpRow = c => { const lock = c.need && !isDone(c.need) && ALL[c.need];
     return `<label class="cpr ${isDone(c.id) ? "done" : ""}"><input type="checkbox" data-cp="${c.id}" ${isDone(c.id) ? "checked" : ""}><span class="qn">${esc(c.name)}</span><span class="area">${esc(c.area)}${c.sub ? " · " + esc(c.sub) : ""}</span>${lock ? `<span class="tag lock">「${esc(ALL[c.need].name)}」 후</span>` : ""}${c.note ? `<span class="tag">${esc(c.note)}</span>` : ""}</label>`; };
+  const cpOut = () => { const sk = normQ(sgQ), l = sk ? CPS.filter(c => hitQ(c, sk)) : CPS; return l.map(cpRow).join("") || `<p class="qe">맞는 사이버 사이코 목격이 없습니다.</p>`; };
+  // 검색어를 칠 때는 결과 부분만 바꿈(입력창을 다시 만들면 한글 조합이 깨짐)
+  sgUpdate = () => { const a = $("sgout"), b = $("cpout"), c = document.querySelector("[data-sgq=clear]"); if (a) a.innerHTML = sgOut(); if (b) b.innerHTML = cpOut(); if (c) c.hidden = !sgQ; };
   const pk = Object.values(ALL).find(q => q.name === "사이코 킬러");
   const cpCard = `<div class="card cpcard"><h3>사이버 사이코 목격 <span class="cnt">${cpDone}/${CPS.length}</span></h3>
     <div class="cpbar"><span style="width:${Math.round(cpDone / CPS.length * 100)}%"></span></div>
     ${cpDone === CPS.length && pk && !isDone(pk.id) ? `<p class="qe">17건을 다 끝냈습니다. 레지나의 연락을 받아 「사이코 킬러」를 마무리하세요.</p>` : ""}
-    ${cpList.map(cpRow).join("") || `<p class="qe">맞는 사이버 사이코 목격이 없습니다.</p>`}
+    <div id="cpout">${cpOut()}</div>
     <p class="qe">17명을 모두 죽이지 않고 제압하면 마지막에 레지나의 추가 퀘스트가 나옵니다. 쓰러진 뒤 다시 공격하면 죽습니다.</p></div>`;
 
   /* 조니와의 관계 */
@@ -276,7 +281,7 @@ function renderPlan() {
       <div>${warnHtml}
         <div class="card"><h3>보조 임무 · 의뢰</h3>
           <div class="stats"><div class="sb"><b>${SG.length}</b><span>전체</span></div><div class="sb ok"><b>${cnt("done")}</b><span>완료</span></div><div class="sb op"><b>${cnt("open")}</b><span>열림</span></div>
-          <div class="sb lk"><b>${cnt("lock")}</b><span>아직 안 열림</span></div><div class="sb uk"><b>${cnt("unk")}</b><span>시점 모름</span></div><div class="sb gn"><b>${cnt("gone")}</b><span>마감 지남</span></div></div>${sbox}${sres}</div>
+          <div class="sb lk"><b>${cnt("lock")}</b><span>아직 안 열림</span></div><div class="sb uk"><b>${cnt("unk")}</b><span>시점 모름</span></div><div class="sb gn"><b>${cnt("gone")}</b><span>마감 지남</span></div></div>${sbox}<div id="sgout">${sgOut()}</div></div>
         ${cpCard}
       </div>
     </div>`;
@@ -294,10 +299,9 @@ function slotBar() {
     <span class="qe" id="slotstat">${state.updated ? "자동 저장됨 " + new Date(state.updated).toLocaleTimeString("ko-KR", {hour: "2-digit", minute: "2-digit"}) : ""}</span></div>`;
 }
 document.addEventListener("input", e => { if (e.target.id !== "sgq") return;
-  const pos = e.target.selectionStart; sgQ = e.target.value; renderPlan();
-  const i = $("sgq"); if (i) { i.focus(); try { i.setSelectionRange(pos, pos); } catch (_) {} } });
+  sgQ = e.target.value; if (sgUpdate) sgUpdate(); else renderPlan(); });
 document.addEventListener("click", e => {
-  if (e.target.closest("[data-sgq=clear]")) { sgQ = ""; renderPlan(); const i = $("sgq"); if (i) i.focus(); return; }
+  if (e.target.closest("[data-sgq=clear]")) { sgQ = ""; const i = $("sgq"); if (i) { i.value = ""; i.focus(); } if (sgUpdate) sgUpdate(); return; }
   const cb = e.target.closest("input[data-cp]"); if (!cb) return;
   const id = cb.dataset.cp;
   if (cb.checked) { state.done[id] = true; (state.doneAt = state.doneAt || {})[id] = Date.now(); } else { delete state.done[id]; if (state.doneAt) delete state.doneAt[id]; }

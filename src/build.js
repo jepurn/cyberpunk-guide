@@ -17,7 +17,7 @@ window.CP_BUILD = {title: "내 빌드", patch: "2.5", src: {name: "", url: ""}, 
     const used = Object.keys(B.weapons).map(wcard).join("");
     const st = BS(), pv = BP(), bd = BB(), author = bd && bd.id === "orig";
     const mine = weaponCard(st, pv);
-    if (!author) return mine + srcNote();
+    if (!author) return mine;   // 원글 링크는 위 빌드 막대에 있음
     return `${mine}<p class="qe">아래는 원글 내용입니다.</p><div class="bgrid">${fin}</div>
       <div class="card"><h3>단계별 무기</h3><table class="stg"><thead><tr><th></th><th>근접 쌍수</th><th>원거리</th><th>암살(잠입)</th></tr></thead><tbody>${rows}</tbody></table>
       <p class="psy"><b>사싸(사이버펑크 싸이코) 조합</b> ${esc(B.psycho)}</p></div>
