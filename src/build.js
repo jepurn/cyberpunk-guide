@@ -59,6 +59,8 @@ window.CP_BUILD = {title: "내 빌드", patch: "2.5", src: {name: "", url: ""}, 
   }
   /* 그림 위 칸을 누르면 오른쪽에 정보 + 내 체크(세이브별 저장) */
   const selT = {};
+  const PORD = ["신체", "반사 신경", "테크 능력", "지능", "냉정"];   // 인게임 캐릭터 화면 순서
+  let ptab = "";   // 특성 탭에서 보고 있는 트리(빈 값이면 첫 트리), "렐릭"이면 렐릭
   /* 게임 규칙: 하위 특전은 큰 특전이 있어야 함, 큰 특전은 선행 특전이 있어야 함(나무위키 「선행」 기준), 렐릭 하위도 같음 */
   let autoMsg = "";
   const PRE = {};
@@ -260,7 +262,12 @@ window.CP_BUILD = {title: "내 빌드", patch: "2.5", src: {name: "", url: ""}, 
   }
   function perks() {
     const st = BS(), au = (BB() || {}).id === "orig";
-    const plist = Object.keys(PT).map(key => B.perks.find(p => p.n.replace(/\s*\d+$/, "") === key) || {n: key, d: []});
+    const keys = [...PORD.filter(k => PT[k]), ...Object.keys(PT).filter(k => !PORD.includes(k))];
+    if (!ptab || (ptab !== "렐릭" && !PT[ptab])) ptab = keys[0];
+    const nPick = key => PT[key].n.filter(([n]) => st.perk[n]).length;
+    const rlPick = RELIC.filter(r => st.rl[r.n]).length;
+    const ptabs = `<div class="ptabs">${keys.map(k => `<button class="btn ${k === ptab ? "on" : ""}" data-ptab="${esc(k)}">${esc(k)}${nPick(k) ? ` <span class="pc">${nPick(k)}</span>` : ""}</button>`).join("")}<button class="btn ${ptab === "렐릭" ? "on" : ""}" data-ptab="렐릭">렐릭${rlPick ? ` <span class="pc">${rlPick}</span>` : ""}</button></div>`;
+    const plist = keys.filter(k => k === ptab).map(key => B.perks.find(p => p.n.replace(/\s*\d+$/, "") === key) || {n: key, d: []});
     const trees = plist.map(p => {
       const key = p.n.replace(/\s*\d+$/, ""), T = PT[key]; if (!T) return "";
       const k = selT[key];
@@ -273,7 +280,7 @@ window.CP_BUILD = {title: "내 빌드", patch: "2.5", src: {name: "", url: ""}, 
           return `<button class="hs hsub ${on ? "mine" : ""} ${k === n ? "par" : ""} ${pv && on && !was ? "new" : ""} ${pv && !on && was ? "rem" : ""}" data-hsub="${esc(key2)}" data-t="${esc(key)}" aria-label="${esc(n + " › " + e2.n)}" style="left:${sx / T.w * 100}%;top:${sy / T.h * 100}%"></button>`; }).join(""); }).join("");
       const node = T.n.find(x => x[0] === k), I = k && PK[k];
       let info;
-      if (!I) info = `${au ? `<ul>${p.d.map(x => `<li>${esc(x)}</li>`).join("")}</ul>` : ""}<p class="qe">큰 칸을 누르면 바로 찍히거나 빠지고, 오른쪽에 효과가 나옵니다. 큰 칸 옆 작은 칸은 하위 특전입니다. 하위를 찍으면 큰 특전이, 큰 특전을 찍으면 선행 특전이 함께 찍힙니다.</p>`;
+      if (!I) info = `${au ? `<ul>${p.d.map(x => `<li>${esc(x)}</li>`).join("")}</ul>` : ""}<p class="qe">칸을 누르면 여기에 효과가 나옵니다. 누르기만 해서는 찍히지 않고, 여기의 「찍기」 버튼과 하위 특전 체크로 찍고 뺍니다. 하위를 찍으면 큰 특전이, 큰 특전을 찍으면 선행 특전이 함께 찍힙니다.</p>`;
       else { const S2 = split(I);
         const on = !!st.perk[k], gotS = S2.subs.filter(e => st.sub[k + "|" + e.n]).length;
         info = `<div class="ihead"><h4>${esc(k)}</h4><button class="pickbtn ${on ? "on" : ""}" data-pick="${esc(k)}">${on ? "✓ 찍음" : "찍기"}</button></div>
@@ -284,7 +291,7 @@ window.CP_BUILD = {title: "내 빌드", patch: "2.5", src: {name: "", url: ""}, 
       return `<div class="card"><h3>${esc(au ? p.n : key)}</h3><div class="hswrap"><div class="hsimg ${hasImg(key) ? "" : "noimg"}">${bgImg(key, T.w, T.h)}${spots}</div><div class="hsinfo">${info}</div></div></div>`;
     }).join("");
     const bd = BB(), author = !bd || bd.id === "orig", sn = author ? "" : srcNote();
-    return `${sn}<div class="card"><h3>능력치 <span class="bbtns">${!(BB() || {}).fixed ? "" : `<button class="btn sm" data-breset="def">원글대로 되돌리기</button>`}<button class="btn sm" data-breset="clear">모두 해제</button></span></h3>${statsBox()}${author ? `<ul>${B.perkExtra.map(x => `<li>${esc(x)}</li>`).join("")}</ul>` : `<p class="qe">트리 그림의 칸을 눌러 큰 특전과 하위 특전을 체크합니다.</p>`}</div>${trees}${relicCard()}
+    return `${sn}<div class="card"><h3>능력치 <span class="bbtns">${!(BB() || {}).fixed ? "" : `<button class="btn sm" data-breset="def">원글대로 되돌리기</button>`}<button class="btn sm" data-breset="clear">모두 해제</button></span></h3>${statsBox()}${author ? `<ul>${B.perkExtra.map(x => `<li>${esc(x)}</li>`).join("")}</ul>` : `<p class="qe">위쪽에서 트리를 고르고, 그림의 칸을 눌러 효과를 본 뒤 오른쪽 「찍기」로 찍습니다.</p>`}</div>${ptabs}${ptab === "렐릭" ? relicCard() : trees}
       <p class="bsrc">특전 효과: 나무위키 「사이버펑크 2077/특전과 렐릭」 · CC BY-NC-SA 2.0 KR</p>`;
   }
   function combat() {
@@ -586,9 +593,10 @@ window.CP_BUILD = {title: "내 빌드", patch: "2.5", src: {name: "", url: ""}, 
         else if (!bd.fixed || last) { const t = {perk: {}, sub: {}, cy: {}, at: {}, rl: {}}; defaults(t); part.forEach(k => Object.assign(st[k], t[k])); } }
       window.CP.saveBuild(); window.renderBuild(); return; }
     const pk = e.target.closest("[data-pick]"); if (pk) { applyPick("perk", pk.dataset.pick, !BS().perk[pk.dataset.pick]); return; }
-    const hb = e.target.closest("[data-hsub]"); if (hb) { const key = hb.dataset.hsub; selT[hb.dataset.t] = key.split("|")[0]; applyPick("sub", key, !BS().sub[key]); return; }
+    const ptb = e.target.closest("[data-ptab]"); if (ptb) { ptab = ptb.dataset.ptab; autoMsg = ""; window.renderBuild(); return; }
+    const hb = e.target.closest("[data-hsub]"); if (hb) { selT[hb.dataset.t] = hb.dataset.hsub.split("|")[0]; autoMsg = ""; window.renderBuild(); return; }   // 하위 칸: 그 큰 특전 설명만 엶(찍기는 오른쪽 체크)
     const h = e.target.closest("[data-hs]"); if (h) { const t = h.dataset.hs, k = h.dataset.k;
-      if (t !== "cyber" && k && h.classList.contains("hs")) { selT[t] = k; applyPick("perk", k, !BS().perk[k]); return; }
+      if (t !== "cyber" && k && h.classList.contains("hs")) { selT[t] = k; autoMsg = ""; window.renderBuild(); return; }   // 큰 칸: 고르기만 함
       autoMsg = ""; selT[t] = selT[t] === k ? "" : k; window.renderBuild(); return; }
     const b = e.target.closest("[data-btab]"); if (b) { sub = b.dataset.btab; window.renderBuild(); window.scrollTo(0, 0); } });
 })();
