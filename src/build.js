@@ -283,7 +283,7 @@ window.CP_BUILD = {title: "내 빌드", patch: "2.5", src: {name: "", url: ""}, 
           return `<button class="hs hsub ${on ? "mine" : ""} ${k === n ? "par" : ""} ${pv && on && !was ? "new" : ""} ${pv && !on && was ? "rem" : ""}" data-hsub="${esc(key2)}" data-t="${esc(key)}" aria-label="${esc(n + " › " + e2.n)}" style="left:${sx / T.w * 100}%;top:${sy / T.h * 100}%"></button>`; }).join(""); }).join("");
       const node = T.n.find(x => x[0] === k), I = k && PK[k];
       let info;
-      if (!I) info = `${au ? `<ul>${p.d.map(x => `<li>${esc(x)}</li>`).join("")}</ul>` : ""}<p class="qe">칸을 누르면 여기에 효과가 나옵니다. 누르기만 해서는 찍히지 않고, 여기의 「찍기」 버튼과 하위 특전 체크로 찍고 뺍니다. 하위를 찍으면 큰 특전이, 큰 특전을 찍으면 선행 특전이 함께 찍힙니다.</p>`;
+      if (!I) info = `${au ? `<ul>${p.d.map(x => `<li>${esc(x)}</li>`).join("")}</ul>` : ""}<p class="qe">칸을 누르면 여기에 효과가 나옵니다. 큰 칸은 누르기만 해서는 찍히지 않고 여기의 「찍기」 버튼으로 찍습니다. 작은 하위 칸은 누르면 바로 찍히고, 다시 누르면 빠집니다. 하위를 찍으면 큰 특전이, 큰 특전을 찍으면 선행 특전이 함께 찍힙니다.</p>`;
       else { const S2 = split(I);
         const on = !!st.perk[k], gotS = S2.subs.filter(e => st.sub[k + "|" + e.n]).length;
         info = `<div class="ihead"><h4>${esc(k)}</h4><button class="pickbtn ${on ? "on" : ""}" data-pick="${esc(k)}">${on ? "✓ 찍음" : "찍기"}</button></div>
@@ -510,7 +510,7 @@ window.CP_BUILD = {title: "내 빌드", patch: "2.5", src: {name: "", url: ""}, 
       const sentences = String(e.e).split(/(?<=[.다])\s+(?=\S)/), t = tipLines(sentences), on = !!st.sub[key];
       return `<div class="th"><h4>${esc(s2)}</h4></div>${t.only ? `<div class="tonly"><i></i>${esc(t.only)}에만 영향을 줍니다</div>` : ""}
         <div class="tb">${t.body || `<p class="tmute">효과 정보가 아직 없습니다.</p>`}</div>
-        <div class="tf"><span>하위 특전 · ${esc(n)}</span><span class="${on ? "ton" : ""}">${on ? "✓ 찍음 · 클릭해서 설명 보기" : "클릭해서 설명 보기"}</span></div>`; }
+        <div class="tf"><span>하위 특전 · ${esc(n)}</span><span class="${on ? "ton" : ""}">${on ? "✓ 찍음 · 클릭해서 빼기" : "클릭해서 찍기"}</span></div>`; }
     const n = el.dataset.k, I = PK[n]; if (!I) return "";
     const max = Math.max(1, ...I.fx.map(l => +((String(l).match(/^레벨\s?(\d+)/) || [])[1] || 0))), on = !!st.perk[n], t = tipLines(I.fx), pre = I.pre ? (preOf(n).join(", ") || I.pre.replace(/ 필요$/, "")) : "";
     const sp = I.subs || [], got = sp.filter(e => st.sub[n + "|" + e.n]).length;
@@ -597,7 +597,7 @@ window.CP_BUILD = {title: "내 빌드", patch: "2.5", src: {name: "", url: ""}, 
       window.CP.saveBuild(); window.renderBuild(); return; }
     const pk = e.target.closest("[data-pick]"); if (pk) { applyPick("perk", pk.dataset.pick, !BS().perk[pk.dataset.pick]); return; }
     const ptb = e.target.closest("[data-ptab]"); if (ptb) { ptab = ptb.dataset.ptab; autoMsg = ""; window.renderBuild(); return; }
-    const hb = e.target.closest("[data-hsub]"); if (hb) { selT[hb.dataset.t] = hb.dataset.hsub.split("|")[0]; autoMsg = ""; window.renderBuild(); return; }   // 하위 칸: 그 큰 특전 설명만 엶(찍기는 오른쪽 체크)
+    const hb = e.target.closest("[data-hsub]"); if (hb) { const k2 = hb.dataset.hsub; selT[hb.dataset.t] = k2.split("|")[0]; applyPick("sub", k2, !BS().sub[k2]); return; }   // 하위 칸: 누르면 찍고 빼며, 그 큰 특전 설명도 엶
     const h = e.target.closest("[data-hs]"); if (h) { const t = h.dataset.hs, k = h.dataset.k;
       if (t !== "cyber" && k && h.classList.contains("hs")) { selT[t] = k; autoMsg = ""; window.renderBuild(); return; }   // 큰 칸: 고르기만 함
       autoMsg = ""; selT[t] = selT[t] === k ? "" : k; window.renderBuild(); return; }
