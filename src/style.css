@@ -441,7 +441,7 @@ html.locked main,html.locked footer,html.locked header .tabs,html.locked header 
 .hsinfo h4{color:var(--text);font-size:18px}
 .ihead{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 8px;padding-bottom:8px;border-bottom:1px solid var(--line)}
 .ihead h4{margin:0}
-.pickbtn{flex:none;padding:7px 16px;border-radius:8px;border:1px solid var(--muted);background:transparent;color:var(--text);font-weight:700;font-size:14px;cursor:pointer}
+.pickbtn{flex:none;padding:7px 16px;border-radius:8px;border:1px solid var(--acc);background:transparent;color:var(--acc);font-weight:700;font-size:14px;cursor:pointer}
 .pickbtn:hover{border-color:var(--acc);color:var(--acc)}
 .pickbtn.on{background:var(--acc);border-color:var(--acc);color:#111}
 .hsinfo .pre{color:var(--muted);font-size:13px;margin:0 0 6px}.hsinfo .pre b{color:var(--text);font-weight:600}

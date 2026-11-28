@@ -507,13 +507,13 @@ window.CP_BUILD = {title: "내 빌드", patch: "2.5", src: {name: "", url: ""}, 
       const sentences = String(e.e).split(/(?<=[.다])\s+(?=\S)/), t = tipLines(sentences), on = !!st.sub[key];
       return `<div class="th"><h4>${esc(s2)}</h4></div>${t.only ? `<div class="tonly"><i></i>${esc(t.only)}에만 영향을 줍니다</div>` : ""}
         <div class="tb">${t.body || `<p class="tmute">효과 정보가 아직 없습니다.</p>`}</div>
-        <div class="tf"><span>하위 특전 · ${esc(n)}</span><span class="${on ? "ton" : ""}">${on ? "✓ 찍음" : "클릭해서 찍기"}</span></div>`; }
+        <div class="tf"><span>하위 특전 · ${esc(n)}</span><span class="${on ? "ton" : ""}">${on ? "✓ 찍음 · 클릭해서 설명 보기" : "클릭해서 설명 보기"}</span></div>`; }
     const n = el.dataset.k, I = PK[n]; if (!I) return "";
     const max = Math.max(1, ...I.fx.map(l => +((String(l).match(/^레벨\s?(\d+)/) || [])[1] || 0))), on = !!st.perk[n], t = tipLines(I.fx), pre = I.pre ? (preOf(n).join(", ") || I.pre.replace(/ 필요$/, "")) : "";
     const sp = I.subs || [], got = sp.filter(e => st.sub[n + "|" + e.n]).length;
     return `<div class="th"><h4>${esc(n)}</h4><span class="tcnt ${on ? "on" : ""}">${on ? max : 0}/${max}</span></div>${t.only ? `<div class="tonly"><i></i>${esc(t.only)}에만 영향을 줍니다</div>` : ""}
       <div class="tb">${t.body}</div>
-      <div class="tf"><span>${pre ? "선행 " + esc(pre) : ""}${sp.length ? `${pre ? " · " : ""}하위 ${got}/${sp.length}` : ""}</span><span class="${on ? "ton" : ""}">${on ? "✓ 찍음" : "클릭해서 찍기"}</span></div>`;
+      <div class="tf"><span>${pre ? "선행 " + esc(pre) : ""}${sp.length ? `${pre ? " · " : ""}하위 ${got}/${sp.length}` : ""}</span><span class="${on ? "ton" : ""}">${on ? "✓ 찍음 · 클릭해서 설명 보기" : "클릭해서 설명 보기"}</span></div>`;
   }
   let tipEl = null, tipFor = null;
   function tipMove(x, y) { if (!tipEl) return; const r = tipEl.getBoundingClientRect(), W = innerWidth, H = innerHeight;
