@@ -290,7 +290,7 @@ window.CP_BUILD = {title: "내 빌드", patch: "2.5", src: {name: "", url: ""}, 
           <p class="iclose"><button class="lnk" data-hs="${esc(key)}" data-k="">${au ? "원글 설명으로" : "닫기"}</button></p>`; }
       return `<div class="card"><h3>${esc(au ? p.n : key)}</h3><div class="hswrap"><div class="hsimg ${hasImg(key) ? "" : "noimg"}">${bgImg(key, T.w, T.h)}${spots}</div><div class="hsinfo">${info}</div></div></div>`;
     }).join("");
-    const bd = BB(), author = !bd || bd.id === "orig", sn = author ? "" : srcNote();
+    const bd = BB(), author = !bd || bd.id === "orig", sn = "";   // 원글 링크는 위 빌드 막대에 있어 특성 탭에서는 따로 띄우지 않음
     return `${sn}<div class="card"><h3>능력치 <span class="bbtns">${!(BB() || {}).fixed ? "" : `<button class="btn sm" data-breset="def">원글대로 되돌리기</button>`}<button class="btn sm" data-breset="clear">모두 해제</button></span></h3>${statsBox()}${author ? `<ul>${B.perkExtra.map(x => `<li>${esc(x)}</li>`).join("")}</ul>` : `<p class="qe">위쪽에서 트리를 고르고, 그림의 칸을 눌러 효과를 본 뒤 오른쪽 「찍기」로 찍습니다.</p>`}</div>${ptabs}${ptab === "렐릭" ? relicCard() : trees}
       <p class="bsrc">특전 효과: 나무위키 「사이버펑크 2077/특전과 렐릭」 · CC BY-NC-SA 2.0 KR</p>`;
   }
