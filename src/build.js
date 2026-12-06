@@ -549,7 +549,7 @@ window.CP_BUILD = {title: "내 빌드", patch: "2.5", src: {name: "", url: ""}, 
       const nid = () => "b" + Date.now().toString(36);
       const uniq = base => { let n = base, i = 2; while (L.list.some(b => b.name === n)) n = base + " " + i++; return n; };
       if (a === "new") { const b = {id: nid(), name: uniq("내 빌드"), stages: [newStage("1단계")], sc: 0, init: 3}; L.list.push(b); L.cur = b.id; bmode = ""; }
-      else if (a === "copy") { const b = JSON.parse(JSON.stringify(cur)); b.id = nid(); b.name = uniq(cur.name.replace(/^(원글|갤산|펨코): /, "") + " 사본"); b.src = srcOf(cur); delete b.fixed; b.init = 2; L.list.push(b); L.cur = b.id; bmode = ""; }
+      else if (a === "copy") { const b = JSON.parse(JSON.stringify(cur)); b.id = nid(); b.name = uniq(cur.name.replace(/^(원글|갤산|펨코|해외): /, "") + " 사본"); b.src = srcOf(cur); delete b.fixed; b.init = 2; L.list.push(b); L.cur = b.id; bmode = ""; }
       else if (a === "export") bmode = bmode === "export" ? "" : "export";
       else if (a === "xcopy" || a === "xcopy2") { const t = document.getElementById(a === "xcopy" ? "xcode" : "xtext"); t.select(); try { document.execCommand("copy"); } catch (e) {} if (navigator.clipboard) navigator.clipboard.writeText(t.value).then(() => {}, () => {}); document.getElementById("xmsg").textContent = a === "xcopy" ? "코드를 복사했습니다." : "글을 복사했습니다."; return; }
       else if (a === "ximg") { saveImage(); return; }
@@ -561,7 +561,7 @@ window.CP_BUILD = {title: "내 빌드", patch: "2.5", src: {name: "", url: ""}, 
         if (!got) { const r = parseTextAll(t); got = r.got; unknown = r.unknown; }
         const np = got ? got.stages.reduce((n, x) => n + Object.keys(x.perk).length, 0) : 0, nc = got ? got.stages.reduce((n, x) => n + Object.keys(x.cy).length, 0) : 0;
         if (!got || (!fromCode && !np && !nc && !got.stages.some(x => x.wl.length || x.qh.length))) { msg.textContent = "빌드 내용을 찾지 못했습니다. 코드나 글 전체를 붙여넣었는지 확인해 주세요."; return; }
-        const b = {id: nid(), name: uniq((got.name || "가져온 빌드").replace(/^(원글|갤산|펨코): /, "")), stages: got.stages, sc: 0, init: 3, src: got.src || null}; L.list.push(b); L.cur = b.id; bmode = "";
+        const b = {id: nid(), name: uniq((got.name || "가져온 빌드").replace(/^(원글|갤산|펨코|해외): /, "")), stages: got.stages, sc: 0, init: 3, src: got.src || null}; L.list.push(b); L.cur = b.id; bmode = "";
         window.CP.saveBuild(); window.renderBuild();
         const note = document.querySelector("#build .bhead"); if (note) note.insertAdjacentHTML("beforeend", `<p class="imsg">「${esc(b.name)}」을(를) 추가했습니다 · 단계 ${b.stages.length}개, 특전 ${np}개, 사이버웨어 ${nc}개${unknown.length ? ` · 알 수 없는 이름 ${unknown.length}개 건너뜀: ${esc(unknown.join(", "))}` : ""}</p>`);
         return; }
