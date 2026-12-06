@@ -312,7 +312,7 @@ window.CP_BUILD = {title: "내 빌드", patch: "2.5", src: {name: "", url: ""}, 
          <button class="btn sm" data-bb="new">새 빌드</button><button class="btn sm" data-bb="copy">복제</button>
          <button class="btn sm" data-bb="rename" ${cur.fixed ? "disabled" : ""}>이름 바꾸기</button>
          <button class="btn sm route-btn" data-bb="export">내보내기</button><button class="btn sm route-btn" data-bb="import">가져오기</button>
-         <button class="btn sm ${bmode === "delete" ? "danger" : ""}" data-bb="delete" ${cur.fixed ? "disabled title=\"갤산 빌드는 지울 수 없습니다\"" : L.list.length < 2 ? "disabled title=\"빌드가 하나뿐이면 지울 수 없습니다\"" : ""}>${bmode === "delete" ? "한 번 더 누르면 삭제" : "삭제"}</button>`;
+         <button class="btn sm ${bmode === "delete" ? "danger" : ""}" data-bb="delete" ${cur.fixed ? "disabled title=\"기본으로 들어 있는 빌드는 지울 수 없습니다\"" : L.list.length < 2 ? "disabled title=\"빌드가 하나뿐이면 지울 수 없습니다\"" : ""}>${bmode === "delete" ? "한 번 더 누르면 삭제" : "삭제"}</button>`;
     return `<div class="bbar"><span class="qe">빌드</span>${sel}</div>${srcBar()}${bmode === "export" ? exportPanel() : bmode === "import" ? importPanel() : ""}${stageBar()}`;
   }
   /* 원글 링크: build.src = {url, title} (원글 빌드는 고정) */
@@ -323,7 +323,7 @@ window.CP_BUILD = {title: "내 빌드", patch: "2.5", src: {name: "", url: ""}, 
     if (bmode === "src") return `<div class="srcbar"><span class="qe">원글</span><input class="bname wide" id="srcurl" value="${esc(s.url)}" placeholder="https://… 원글 주소"><input class="bname" id="srctitle" value="${esc(s.title)}" placeholder="원글 제목 (선택)" maxlength="80"><button class="btn sm" data-bb="src-ok">확인</button><button class="btn sm" data-bb="cancel">취소</button><span class="qe" id="srcmsg"></span></div>`;
     return `<div class="srcbar"><span class="qe">원글</span>${okUrl(s.url) ? `<a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.title || s.url)}</a>` : `<span class="qe">없음 (직접 만든 빌드)</span>`}
       ${b.fixed ? "" : `<button class="btn sm" data-bb="src">${okUrl(s.url) ? "원글 바꾸기" : "원글 링크 넣기"}</button>`}</div>
-      ${b.fixed ? `<p class="qe gnote">갤러리 원글에서 고른 특전·사이버웨어·무기만 정리했고, 원글의 글과 이미지는 쓰지 않았습니다. 원글 작성자가 요청하면 뺍니다.</p>` : ""}`;
+      ${b.fixed ? `<p class="qe gnote">원글에서 고른 특전·사이버웨어·무기만 정리했고, 원글의 글과 이미지는 쓰지 않았습니다. 원글 작성자가 요청하면 뺍니다.</p>` : ""}`;
   }
   function stageBar() {
     const b = BB(); if (!b) return "";
@@ -549,7 +549,7 @@ window.CP_BUILD = {title: "내 빌드", patch: "2.5", src: {name: "", url: ""}, 
       const nid = () => "b" + Date.now().toString(36);
       const uniq = base => { let n = base, i = 2; while (L.list.some(b => b.name === n)) n = base + " " + i++; return n; };
       if (a === "new") { const b = {id: nid(), name: uniq("내 빌드"), stages: [newStage("1단계")], sc: 0, init: 3}; L.list.push(b); L.cur = b.id; bmode = ""; }
-      else if (a === "copy") { const b = JSON.parse(JSON.stringify(cur)); b.id = nid(); b.name = uniq(cur.name.replace(/^(원글|갤산): /, "") + " 사본"); b.src = srcOf(cur); delete b.fixed; b.init = 2; L.list.push(b); L.cur = b.id; bmode = ""; }
+      else if (a === "copy") { const b = JSON.parse(JSON.stringify(cur)); b.id = nid(); b.name = uniq(cur.name.replace(/^(원글|갤산|펨코): /, "") + " 사본"); b.src = srcOf(cur); delete b.fixed; b.init = 2; L.list.push(b); L.cur = b.id; bmode = ""; }
       else if (a === "export") bmode = bmode === "export" ? "" : "export";
       else if (a === "xcopy" || a === "xcopy2") { const t = document.getElementById(a === "xcopy" ? "xcode" : "xtext"); t.select(); try { document.execCommand("copy"); } catch (e) {} if (navigator.clipboard) navigator.clipboard.writeText(t.value).then(() => {}, () => {}); document.getElementById("xmsg").textContent = a === "xcopy" ? "코드를 복사했습니다." : "글을 복사했습니다."; return; }
       else if (a === "ximg") { saveImage(); return; }
@@ -561,7 +561,7 @@ window.CP_BUILD = {title: "내 빌드", patch: "2.5", src: {name: "", url: ""}, 
         if (!got) { const r = parseTextAll(t); got = r.got; unknown = r.unknown; }
         const np = got ? got.stages.reduce((n, x) => n + Object.keys(x.perk).length, 0) : 0, nc = got ? got.stages.reduce((n, x) => n + Object.keys(x.cy).length, 0) : 0;
         if (!got || (!fromCode && !np && !nc && !got.stages.some(x => x.wl.length || x.qh.length))) { msg.textContent = "빌드 내용을 찾지 못했습니다. 코드나 글 전체를 붙여넣었는지 확인해 주세요."; return; }
-        const b = {id: nid(), name: uniq((got.name || "가져온 빌드").replace(/^(원글|갤산): /, "")), stages: got.stages, sc: 0, init: 3, src: got.src || null}; L.list.push(b); L.cur = b.id; bmode = "";
+        const b = {id: nid(), name: uniq((got.name || "가져온 빌드").replace(/^(원글|갤산|펨코): /, "")), stages: got.stages, sc: 0, init: 3, src: got.src || null}; L.list.push(b); L.cur = b.id; bmode = "";
         window.CP.saveBuild(); window.renderBuild();
         const note = document.querySelector("#build .bhead"); if (note) note.insertAdjacentHTML("beforeend", `<p class="imsg">「${esc(b.name)}」을(를) 추가했습니다 · 단계 ${b.stages.length}개, 특전 ${np}개, 사이버웨어 ${nc}개${unknown.length ? ` · 알 수 없는 이름 ${unknown.length}개 건너뜀: ${esc(unknown.join(", "))}` : ""}</p>`);
         return; }
