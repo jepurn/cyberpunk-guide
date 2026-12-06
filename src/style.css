@@ -565,9 +565,10 @@ a.btn{text-decoration:none;margin-right:8px;display:inline-block}a.btn[hidden]{d
 /* 큰 특전 레벨 표시: 배경 그림의 「0/N」 자리를 덮어 인게임처럼 보이게 */
 .hsc.lv{top:83%;bottom:auto;transform:translate(-50%,-50%);background:#0b0f14;color:var(--acc);border:1px solid var(--acc);padding:0 4px;line-height:14px}
 .ptabs .ptot{align-self:center;margin-left:auto;color:var(--dim);font-size:13px}
-/* 트리 그림 왼쪽 아래: 캡처에 찍힌 능력치(3/4)를 가리고 그 트리에 쓴 특성 포인트를 적음. 글자는 그림 너비에 맞춰 커짐 */
+/* 트리 그림 왼쪽 아래: 캡처에 찍힌 능력치(3/4)를 가리고 능력치(하늘색)와 그 트리에 쓴 특성 포인트(노란색)를 따로 적음. 글자는 그림 너비에 맞춰 커짐 */
 .hsimg{container-type:inline-size}
 .hspt{position:absolute;left:0;bottom:0;width:8.8%;height:22%;z-index:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;background:#0b0f14;border-top:1px solid rgba(98,230,255,.3);border-right:1px solid rgba(98,230,255,.3);border-radius:0 8px 0 0;text-align:center;line-height:1.15;white-space:nowrap;cursor:default}
 .hspt span{font-size:10px;font-size:1.2cqw;color:var(--dim)}
-.hspt b{font-size:12px;font-size:1.5cqw;color:#62e6ff}
-.hspt em{font-style:normal;font-weight:800;font-size:24px;font-size:3cqw;color:var(--acc)}
+.hspt b,.hspt em{font-style:normal;font-weight:800;font-size:19px;font-size:2.3cqw}
+.hspt b{color:#62e6ff;margin-bottom:.5cqw}
+.hspt em{color:var(--acc)}
