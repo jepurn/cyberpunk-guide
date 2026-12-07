@@ -4,6 +4,7 @@ const fs = require("fs"), path = require("path");
 const DIR = path.join(__dirname, "ingame"), X0 = 250, Y0 = 120, K = 1.2;
 const FX = JSON.parse(fs.readFileSync(path.join(DIR, "fx.json"), "utf8"));
 const norm = s => s.replace(/\s+/g, "");
+const FIX = JSON.parse(fs.readFileSync(path.join(DIR, "fx_fix.json"), "utf8"));   // 검토로 바로잡은 설명(가장 나중에 덮어씀)
 module.exports = function (T, info) {
   ["int", "body", "ref", "tech", "cool"].forEach(f => {
     const G = JSON.parse(fs.readFileSync(path.join(DIR, f + ".json"), "utf8")), t = T[G.tree];
@@ -20,4 +21,6 @@ module.exports = function (T, info) {
       t.sp[m] = list.map(([, x, y]) => P(x, y));
     });
   });
+  Object.entries(FIX.main || {}).forEach(([n, fx]) => { if (!info[n]) throw new Error("fx_fix 특전 없음: " + n); info[n].fx = fx; });
+  Object.entries(FIX.sub || {}).forEach(([sn, e]) => { const hit = Object.values(info).flatMap(I => I.subs).filter(x => x.n === sn); if (!hit.length) throw new Error("fx_fix 하위 없음: " + sn); hit.forEach(x => x.e = e); });
 };
