@@ -250,13 +250,17 @@ window.CP_BUILD = {title: "내 빌드", patch: "2.5", src: {name: "", url: ""}, 
       T.n.forEach(([n, , y]) => { const subOn = Object.keys(st.sub || {}).some(k => k.split("|")[0] === n && st.sub[k]); if (st.perk[n] || subOn) m = Math.max(m, rowNeed(T, y)); });
       if (m) o[t] = m; });
     return o; }
-  const atEff = (st, k, need) => { const v = st.at[k]; return v !== "" && v != null ? +v : (need || atNeed(st))[k] ?? null; };
+  /* 능력치는 기본 3씩 강제로 찍혀 있음(합 15). 직접 넣은 값 > 특전 자동 값 > 기본 3 순서, 3 아래는 3으로 올림 */
+  const AT_BASE = 3, AT_MAX = 20;
+  const atMan = (st, k) => st.at[k] !== "" && st.at[k] != null;
+  const atEff = (st, k, need) => Math.max(AT_BASE, Math.min(AT_MAX, atMan(st, k) ? +st.at[k] || AT_BASE : (need || atNeed(st))[k] || AT_BASE));
+  const atSpent = (st, need) => ATTR.reduce((a, k) => a + atEff(st, k, need) - AT_BASE, 0);   // 기본 15를 뺀, 실제로 찍은 포인트
   function statsBox() {
     const st = BS(), pv = BP(), need = atNeed(st), pneed = pv ? atNeed(pv) : null;
-    const vals = ATTR.map(k => atEff(st, k, need)), tot = vals.reduce((a, v) => a + (v || Math.max(3, 0)), 0), any = vals.some(v => v != null);
-    return `<div class="stats">${ATTR.map((k, i) => { const v = vals[i], man = st.at[k] !== "" && st.at[k] != null, w = pv ? atEff(pv, k, pneed) : null, d = v != null && w != null ? v - w : 0, low = man && need[k] && v < need[k];
-      return `<label class="stat ${man ? "" : v != null ? "auto" : ""} ${low ? "low" : ""}" title="${man ? "직접 넣은 값 · 지우면 자동으로 돌아갑니다" : "찍은 특전 기준 자동 값 · 숫자를 넣으면 그 값을 씁니다"}"><span>${esc(k)}</span><input type="number" min="3" max="20" class="win" data-at="${esc(k)}" value="${man ? v : ""}" placeholder="${v != null ? v : "-"}">${!man && v != null ? `<i class="atag">자동</i>` : ""}${low ? `<i class="atag low">필요 ${need[k]}</i>` : ""}${d ? `<em class="${d > 0 ? "tnew" : "trem"}">${d > 0 ? "+" : ""}${d}</em>` : ""}</label>`; }).join("")}
-      ${any ? `<span class="qe">합계 ${tot} · 비운 칸은 찍은 특전에 맞춰 자동으로 채움</span>` : `<span class="qe">특전을 찍으면 필요한 값이 자동으로 들어갑니다.</span>`}</div>`;
+    const vals = ATTR.map(k => atEff(st, k, need)), tot = atSpent(st, need), any = tot > 0 || ATTR.some(k => atMan(st, k));
+    return `<div class="stats">${ATTR.map((k, i) => { const v = vals[i], man = atMan(st, k), w = pv ? atEff(pv, k, pneed) : null, d = w != null ? v - w : 0, low = man && need[k] && v < need[k];
+      return `<label class="stat ${man ? "" : v != null ? "auto" : ""} ${low ? "low" : ""}" title="${man ? "직접 넣은 값 · 지우면 자동으로 돌아갑니다" : "찍은 특전 기준 자동 값 · 숫자를 넣으면 그 값을 씁니다"}"><span>${esc(k)}</span><input type="number" min="3" max="20" class="win" data-at="${esc(k)}" value="${man ? v : ""}" placeholder="${v != null ? v : "-"}">${!man && v != null ? `<i class="atag">${need[k] ? "자동" : "기본"}</i>` : ""}${low ? `<i class="atag low">필요 ${need[k]}</i>` : ""}${d ? `<em class="${d > 0 ? "tnew" : "trem"}">${d > 0 ? "+" : ""}${d}</em>` : ""}</label>`; }).join("")}
+      <span class="qe">투자한 포인트 ${tot} (기본 3씩 15는 빼고 셈)${any ? " · 비운 칸은 찍은 특전에 맞춰 자동으로 채움" : " · 특전을 찍으면 필요한 값이 자동으로 들어갑니다."}</span></div>`;
   }
   function relicCard() {
     const st = BS(), pts = RELIC.reduce((a, r) => a + (st.rl[r.n] ? r.pt : 0) + r.subs.filter(x => st.rl[r.n + "|" + x[0]]).length, 0);
@@ -283,7 +287,7 @@ window.CP_BUILD = {title: "내 빌드", patch: "2.5", src: {name: "", url: ""}, 
           return `<button class="hs hsub ${on ? "mine" : ""} ${k === n ? "par" : ""} ${pv && on && !was ? "new" : ""} ${pv && !on && was ? "rem" : ""}" data-hsub="${esc(key2)}" data-t="${esc(key)}" aria-label="${esc(n + " › " + e2.n)}" style="left:${sx / T.w * 100}%;top:${sy / T.h * 100}%"></button>`; }).join(""); }).join("");
       const node = T.n.find(x => x[0] === k), I = k && PK[k];
       let info;
-      if (!I) info = `${au ? `<ul>${p.d.map(x => `<li>${esc(x)}</li>`).join("")}</ul>` : ""}<p class="qe">칸을 누르면 여기에 효과가 나옵니다. 큰 칸은 누르기만 해서는 찍히지 않고 여기의 「찍기」 버튼으로 찍습니다. 작은 하위 칸은 누르면 바로 찍히고, 다시 누르면 빠집니다. 하위를 찍으면 큰 특전이, 큰 특전을 찍으면 선행 특전이 함께 찍힙니다.</p>`;
+      if (!I) info = `${au ? `<ul>${p.d.map(x => `<li>${esc(x)}</li>`).join("")}</ul>` : ""}<p class="qe">칸을 누르면 여기에 효과가 나옵니다. 큰 칸은 처음 누르면 효과만 나오고, 한 번 더 누르면 찍히거나 빠집니다(여기의 「찍기」 버튼도 됩니다). 작은 하위 칸은 누르면 바로 찍히고, 다시 누르면 빠집니다. 하위를 찍으면 큰 특전이, 큰 특전을 찍으면 선행 특전이 함께 찍힙니다.</p>`;
       else { const S2 = split(I);
         const on = !!st.perk[k], gotS = S2.subs.filter(e => st.sub[k + "|" + e.n]).length;
         info = `<div class="ihead"><h4>${esc(k)}</h4><button class="pickbtn ${on ? "on" : ""}" data-pick="${esc(k)}">${on ? "✓ 찍음" : "찍기"}</button></div>
@@ -294,7 +298,7 @@ window.CP_BUILD = {title: "내 빌드", patch: "2.5", src: {name: "", url: ""}, 
       return `<div class="card"><h3>${esc(au ? p.n : key)}</h3><div class="hswrap"><div class="hsimg ${hasImg(key) ? "" : "noimg"}">${bgImg(key, T.w, T.h)}${spots}<div class="hspt"><span>능력치</span><b title="이 능력치의 값(위 「능력치」 칸과 같음)">${atEff(st, key, atNeed(st)) ?? "-"}</b><span>특성 포인트</span><em title="이 트리의 특전에 사용한 특성 포인트">${nPick(key)}</em></div></div><div class="hsinfo">${info}</div></div></div>`;
     }).join("");
     const bd = BB(), author = !bd || bd.id === "orig", sn = "";   // 원글 링크는 위 빌드 막대에 있어 특성 탭에서는 따로 띄우지 않음
-    return `${sn}<div class="card"><h3>능력치 <span class="bbtns">${!(BB() || {}).fixed ? "" : `<button class="btn sm" data-breset="def">원글대로 되돌리기</button>`}<button class="btn sm" data-breset="clear">모두 해제</button></span></h3>${statsBox()}${author ? `<ul>${B.perkExtra.map(x => `<li>${esc(x)}</li>`).join("")}</ul>` : `<p class="qe">위쪽에서 트리를 고르고, 그림의 칸을 눌러 효과를 본 뒤 오른쪽 「찍기」로 찍습니다.</p>`}</div>${ptabs}${ptab === "렐릭" ? relicCard() : trees}
+    return `${sn}<div class="card"><h3>능력치 <span class="bbtns">${!(BB() || {}).fixed ? "" : `<button class="btn sm" data-breset="def">원글대로 되돌리기</button>`}<button class="btn sm" data-breset="clear">모두 해제</button></span></h3>${statsBox()}${author ? `<ul>${B.perkExtra.map(x => `<li>${esc(x)}</li>`).join("")}</ul>` : `<p class="qe">위쪽에서 트리를 고르고, 그림의 칸을 눌러 효과를 보고, 같은 칸을 한 번 더 누르거나 오른쪽 「찍기」로 찍습니다.</p>`}</div>${ptabs}${ptab === "렐릭" ? relicCard() : trees}
       <p class="bsrc">특전 효과: 나무위키 「사이버펑크 2077/특전과 렐릭」 · CC BY-NC-SA 2.0 KR</p>`;
   }
   function combat() {
@@ -368,7 +372,7 @@ window.CP_BUILD = {title: "내 빌드", patch: "2.5", src: {name: "", url: ""}, 
     });
     const cy = CYB.map(c => ({slot: c[0], items: itemsOf(c).filter(i => b.cy[c[0] + "|" + i])})).filter(x => x.items.length);
     const bb = BB();
-    const nd = atNeed(b), at = ATTR.filter(k => atEff(b, k, nd) != null).map(k => k + " " + atEff(b, k, nd));
+    const nd = atNeed(b), at = atSpent(b, nd) > 0 || ATTR.some(k => atMan(b, k)) ? ATTR.map(k => k + " " + atEff(b, k, nd)) : [];
     const rl = RELIC.filter(r => b.rl && (b.rl[r.n] || r.subs.some(x => b.rl[r.n + "|" + x[0]]))).map(r => ({n: r.n, on: !!b.rl[r.n], subs: r.subs.filter(x => b.rl[r.n + "|" + x[0]]).map(x => x[0])}));
     return {name: bb ? titleOf(bb) : "", stage: b.name || "", perks: out, cy, wl: b.wl || [], qh: b.qh || [], at, rl, qs: (b.qs || []).filter(Boolean)};
   }
@@ -516,7 +520,7 @@ window.CP_BUILD = {title: "내 빌드", patch: "2.5", src: {name: "", url: ""}, 
     const sp = I.subs || [], got = sp.filter(e => st.sub[n + "|" + e.n]).length;
     return `<div class="th"><h4>${esc(n)}</h4><span class="tcnt ${on ? "on" : ""}">${on ? max : 0}/${max}</span></div>${t.only ? `<div class="tonly"><i></i>${esc(t.only)}에만 영향을 줍니다</div>` : ""}
       <div class="tb">${t.body}</div>
-      <div class="tf"><span>${pre ? "선행 " + esc(pre) : ""}${sp.length ? `${pre ? " · " : ""}하위 ${got}/${sp.length}` : ""}</span><span class="${on ? "ton" : ""}">${on ? "✓ 찍음 · 클릭해서 설명 보기" : "클릭해서 설명 보기"}</span></div>`;
+      <div class="tf"><span>${pre ? "선행 " + esc(pre) : ""}${sp.length ? `${pre ? " · " : ""}하위 ${got}/${sp.length}` : ""}</span><span class="${on ? "ton" : ""}">${el.classList.contains("on") ? (on ? "✓ 찍음 · 한 번 더 클릭해서 빼기" : "한 번 더 클릭해서 찍기") : (on ? "✓ 찍음 · 클릭해서 설명 보기" : "클릭해서 설명 보기")}</span></div>`;
   }
   let tipEl = null, tipFor = null;
   function tipMove(x, y) { if (!tipEl) return; const r = tipEl.getBoundingClientRect(), W = innerWidth, H = innerHeight;
@@ -540,7 +544,7 @@ window.CP_BUILD = {title: "내 빌드", patch: "2.5", src: {name: "", url: ""}, 
     if (e.key === "Enter") document.querySelector(id === "bname" ? "[data-bb=rename-ok]" : "[data-bb=srename-ok]").click(); if (e.key === "Escape") { bmode = ""; window.renderBuild(); } });
   document.addEventListener("change", e => {
     const f = e.target.closest("[data-wr]"); if (f) { const r = BS().wl[+f.dataset.wr]; if (r) { r[f.dataset.f] = f.value.trim(); window.CP.saveBuild(); window.renderBuild(); } return; }
-    const a2 = e.target.closest("[data-at]"); if (a2) { const v = a2.value.trim(), st = BS(); if (v === "") delete st.at[a2.dataset.at]; else st.at[a2.dataset.at] = Math.max(0, Math.min(20, Math.round(+v) || 0)); window.CP.saveBuild(); window.renderBuild(); return; }
+    const a2 = e.target.closest("[data-at]"); if (a2) { const v = a2.value.trim(), st = BS(); if (v === "") delete st.at[a2.dataset.at]; else st.at[a2.dataset.at] = Math.max(3, Math.min(20, Math.round(+v) || 3)); window.CP.saveBuild(); window.renderBuild(); return; }
     const q2 = e.target.closest("[data-qs]"); if (q2) { BS().qs[+q2.dataset.qs] = q2.value.trim(); window.CP.saveBuild(); window.renderBuild(); return; }
     const q = e.target.closest("[data-qh]"); if (q) { const qs = BS().qh[+q.dataset.qh]; if (!qs) return; if (q.dataset.f === "label") qs.label = q.value.trim(); else qs.list[+q.dataset.j] = q.value.trim(); window.CP.saveBuild(); window.renderBuild(); } });
   document.addEventListener("click", e => {
@@ -599,7 +603,7 @@ window.CP_BUILD = {title: "내 빌드", patch: "2.5", src: {name: "", url: ""}, 
     const ptb = e.target.closest("[data-ptab]"); if (ptb) { ptab = ptb.dataset.ptab; autoMsg = ""; window.renderBuild(); return; }
     const hb = e.target.closest("[data-hsub]"); if (hb) { const k2 = hb.dataset.hsub; selT[hb.dataset.t] = k2.split("|")[0]; applyPick("sub", k2, !BS().sub[k2]); return; }   // 하위 칸: 누르면 찍고 빼며, 그 큰 특전 설명도 엶
     const h = e.target.closest("[data-hs]"); if (h) { const t = h.dataset.hs, k = h.dataset.k;
-      if (t !== "cyber" && k && h.classList.contains("hs")) { selT[t] = k; autoMsg = ""; window.renderBuild(); return; }   // 큰 칸: 고르기만 함
+      if (t !== "cyber" && k && h.classList.contains("hs")) { if (selT[t] === k) { applyPick("perk", k, !BS().perk[k]); return; } selT[t] = k; autoMsg = ""; window.renderBuild(); return; }   // 큰 칸: 처음 누르면 고르기(설명), 고른 칸을 다시 누르면 찍고 빼기
       autoMsg = ""; selT[t] = selT[t] === k ? "" : k; window.renderBuild(); return; }
     const b = e.target.closest("[data-btab]"); if (b) { sub = b.dataset.btab; window.renderBuild(); window.scrollTo(0, 0); } });
 })();

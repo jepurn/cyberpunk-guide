@@ -11,6 +11,7 @@ module.exports = function (T, info) {
     const P = (x, y) => [Math.round((x - X0) * K), Math.round((y - Y0) * K)];
     t.n = t.n.map(([n, , , on]) => { const g = G.main[n]; if (!g) throw new Error("main 없음: " + n); return [n, ...P(...g), on]; });
     const by = {}; G.sub.forEach(([m, s, x, y]) => (by[m] = by[m] || []).push([s, x, y]));
+    Object.keys(G.main).forEach(m => { const I = info[m]; if (I && !by[m] && !I.subs.length) { delete I.nodata; I.none = true; } });   // 인게임 화면에 하위 칸이 없는 큰 특전: 원래 하위 특전이 없음
     Object.entries(by).forEach(([m, list]) => {
       const I = info[m]; if (!I) throw new Error("특전 자료 없음: " + m);
       const old = I.en ? [] : I.subs;
